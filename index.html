@@ -72,6 +72,7 @@
       overflow: hidden;
     }
 
+
     .plead-pill {
       position: absolute;
       padding: 10px 20px;
@@ -369,66 +370,30 @@
     .replay-btn.visible { opacity: 1; pointer-events: auto; }
     .replay-btn:hover { background: rgba(255, 255, 255, 0.96); }
 
-    /* Mobile Responsive */
     @media (max-width: 480px) {
-      .stage {
-        padding: 20px 14px 36px;
-      }
-      .card {
-        padding: 22px 18px 24px;
-        border-radius: 26px;
-      }
-      .mission-badge {
-        font-size: 0.68rem;
-        padding: 5px 13px;
-        margin-bottom: 14px;
-      }
-      .avatar-wrap {
-        width: 168px;
-        height: 168px;
-        margin-bottom: 16px;
-      }
-      h1.title {
-        font-size: 1.32rem;
-      }
-      .subtitle {
-        font-size: 0.88rem;
-      }
-      .tease-line {
-        font-size: 0.88rem;
-        margin-bottom: 14px;
-      }
-      .btn-row {
-        flex-direction: column;
-        gap: 12px;
-        width: 100%;
-        min-height: 112px;
-      }
-      .btn-yes,
-      .btn-no:not(.floating) {
-        width: 100%;
-        max-width: 280px;
-        font-size: 0.94rem;
-        padding: 13px 16px;
-      }
-      .btn-no.floating {
-        font-size: 0.86rem;
-        padding: 10px 15px;
-      }
-      .love-box {
-        font-size: 0.86rem;
-        padding: 12px 14px;
-      }
-      .plead-pill {
-        font-size: 0.8rem;
-        padding: 7px 13px;
-      }
+      .stage { padding: 20px 14px 36px; }
+      .card { padding: 22px 18px 24px; border-radius: 26px; }
+      .mission-badge { font-size: 0.68rem; padding: 5px 13px; margin-bottom: 14px; }
+      .avatar-wrap { width: 168px; height: 168px; margin-bottom: 16px; }
+      h1.title { font-size: 1.32rem; }
+      .subtitle { font-size: 0.88rem; }
+      .tease-line { font-size: 0.88rem; margin-bottom: 14px; }
+      .btn-row { flex-direction: column; gap: 12px; width: 100%; min-height: 112px; }
+      .btn-yes, .btn-no:not(.floating) { width: 100%; max-width: 280px; font-size: 0.94rem; padding: 13px 16px; }
+      .btn-no.floating { font-size: 0.86rem; padding: 10px 15px; }
+      .love-box { font-size: 0.86rem; padding: 12px 14px; }
+      .plead-pill { font-size: 0.8rem; padding: 7px 13px; }
     }
   </style>
 </head>
 <body>
   <canvas id="fx-canvas"></canvas>
   <div id="plead-layer" aria-hidden="true"></div>
+
+  <!-- Hidden YouTube Audio Player (plays z7iJPzKjFWM in background) -->
+  <div style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0.001;pointer-events:none;overflow:hidden;" aria-hidden="true">
+    <div id="yt-bgm"></div>
+  </div>
 
   <main class="stage">
     <section class="card" id="main-card">
@@ -494,6 +459,73 @@
   </main>
 
   <script>
+    // ==============================
+    // HIDDEN YOUTUBE MUSIC PLAYER (z7iJPzKjFWM)
+    // ==============================
+    const YT_VIDEO_ID = 'z7iJPzKjFWM';
+    let ytPlayer = null;
+    let ytReady = false;
+    let ytStarted = false;
+
+    const ytScript = document.createElement('script');
+    ytScript.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(ytScript);
+
+    function tryPlayYouTube() {
+      if (!ytPlayer || !ytReady || ytStarted) return;
+      try {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(70);
+        ytPlayer.playVideo();
+      } catch {}
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player('yt-bgm', {
+        width: '1',
+        height: '1',
+        videoId: YT_VIDEO_ID,
+        playerVars: {
+          autoplay: 1,
+          loop: 1,
+          playlist: YT_VIDEO_ID,
+          controls: 0,
+          playsinline: 1,
+          modestbranding: 1,
+          rel: 0,
+          fs: 0,
+          iv_load_policy: 3
+        },
+        events: {
+          onReady: (e) => {
+            ytReady = true;
+            try {
+              e.target.unMute();
+              e.target.setVolume(70);
+              e.target.playVideo();
+            } catch {}
+          },
+          onStateChange: (e) => {
+            if (e.data === YT.PlayerState.PLAYING) {
+              ytStarted = true;
+            } else if (e.data === YT.PlayerState.ENDED) {
+              e.target.playVideo();
+            }
+          }
+        }
+      });
+    };
+
+    // Unlock audio on first tap/click if mobile browser blocks autoplay
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
+      window.addEventListener(evt, () => {
+        if (!ytStarted) tryPlayYouTube();
+      }, { passive: true });
+    });
+
+    // ==============================
+    // MAMUANG IMAGES + FALLBACK SVG
+    // ==============================
     const MAMUANG_FALLBACK_Q = `data:image/svg+xml;utf8,${encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
         <rect width="220" height="220" fill="#fffaf2"/>
@@ -546,6 +578,9 @@
     });
     imgS.addEventListener('error', () => { imgS.src = MAMUANG_FALLBACK_S; });
 
+    // ==============================
+    // INTERACTIONS (NON-COLLIDING DODGE + PILLS)
+    // ==============================
     const btnNo = document.getElementById('btn-no');
     const btnYes = document.getElementById('btn-yes');
     const btnHearts = document.getElementById('btn-hearts');
@@ -621,11 +656,10 @@
 
       let x = 14, y = 14;
       if (isMobile) {
-        // Place pills neatly near top & bottom edges on mobile so card stays readable
         const isTop = spawnedPills.length % 2 === 0;
         x = Math.max(10, Math.min(vw - 165, 10 + Math.random() * Math.max(20, vw - 175)));
         y = isTop
-          ? Math.max(10, 10 + Math.random() * 48)
+          ? Math.max(54, 54 + Math.random() * 44)
           : Math.min(vh - 54, vh - 86 + Math.random() * 34);
       } else {
         const zones = ['left', 'right', 'top', 'bottom'];
@@ -636,7 +670,7 @@
         } else if (zone === 'right') {
           const minRight = Math.min(vw - 160, cardRect.right - 30);
           x = Math.max(10, minRight + Math.random() * Math.max(20, vw - minRight - 150));
-          y = Math.max(30, Math.min(vh - 80, cardRect.top + Math.random() * cardRect.height));
+          y = Math.max(56, Math.min(vh - 80, cardRect.top + Math.random() * cardRect.height));
         } else if (zone === 'top') {
           x = Math.max(16, Math.min(vw - 180, cardRect.left - 40 + Math.random() * (cardRect.width + 60)));
           y = Math.max(16, Math.min(Math.max(24, cardRect.top - 10), cardRect.top - 40 + Math.random() * 50));
@@ -675,8 +709,8 @@
       const btnH = btnRect.height;
       const minX = padEdge;
       const maxX = Math.max(padEdge, vw - btnW - padEdge);
-      const minY = padEdge;
-      const maxY = Math.max(padEdge, vh - btnH - padEdge);
+      const minY = 58;
+      const maxY = Math.max(minY, vh - btnH - padEdge);
 
       const curX = parseFloat(btnNo.style.left) || btnRect.left;
       const curY = parseFloat(btnNo.style.top) || btnRect.top;
@@ -684,23 +718,18 @@
       let chosenX = null;
       let chosenY = null;
 
-      // Try up to 40 random positions inside the viewport that NEVER overlap btnYes
       for (let i = 0; i < 40; i++) {
         const candX = minX + Math.random() * Math.max(1, maxX - minX);
         const candY = minY + Math.random() * Math.max(1, maxY - minY);
         const candRect = { left: candX, top: candY, right: candX + btnW, bottom: candY + btnH };
 
-        const farEnough = Math.hypot(candX - curX, candY - curY) >= 85;
-        const hitsYes = rectsOverlap(candRect, yesRect, 22);
-
-        if (farEnough && !hitsYes) {
+        if (Math.hypot(candX - curX, candY - curY) >= 85 && !rectsOverlap(candRect, yesRect, 22)) {
           chosenX = candX;
           chosenY = candY;
           break;
         }
       }
 
-      // Guaranteed fallback spots (4 corners) that do not collide with btnYes
       if (chosenX === null) {
         const corners = [
           { x: minX, y: minY },
@@ -734,7 +763,6 @@
       dodgeCount++;
     }
 
-    // Use mouseenter only on desktop hover devices; tap/pointerdown handles mobile cleanly
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       btnNo.addEventListener('mouseenter', dodgeNoButton);
     }
@@ -783,6 +811,9 @@
       btnReplay.classList.remove('visible');
     });
 
+    // ==============================
+    // CANVAS FX
+    // ==============================
     const canvas = document.getElementById('fx-canvas');
     const ctx = canvas.getContext('2d');
 
