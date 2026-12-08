@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🥭 เติมน้ำตาลให้เจเจ — Mamuang Care Kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #fff3e4;
+      --bg-2: #fef9f3;
+      --bg-3: #fae7e3;
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --text-main: #432c24;
+      --text-sub: #7d6358;
+      --coral-main: #e0635a;
+      --coral-dark: #b3423a;
+      --yellow-main: #eedc82;
+      --yellow-dark: #c9b552;
+      --sage-main: #4a8f6d;
+      --sage-dark: #31694d;
+      --pill-warm: #fcebe2;
+      --box-warm: #fdf2ec;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      overflow: hidden;
+      font-family: 'Prompt', sans-serif;
+      background: linear-gradient(155deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    #plead-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+    }
+
+    .plead-pill {
+      position: absolute;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-family: 'Mitr', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(100, 65, 45, 0.14);
+      opacity: 0;
+      transform: scale(0.5) rotate(var(--rot, 0deg));
+      animation: pillPopIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+                 pillFloat 3.8s ease-in-out 0.45s infinite alternate;
+      pointer-events: none;
+    }
+
+    .plead-pill.coral { background: linear-gradient(180deg, #eb746b 0%, #d4574e 100%); color: #fff; }
+    .plead-pill.sage { background: linear-gradient(180deg, #5ba37f 0%, #428362 100%); color: #fff; }
+    .plead-pill.mint { background: linear-gradient(180deg, #d1efe2 0%, #bae4d2 100%); color: #265441; }
+    .plead-pill.yellow { background: linear-gradient(180deg, #f5e699 0%, #ead573 100%); color: #544515; }
+    .plead-pill.peach { background: linear-gradient(180deg, #fde2d4 0%, #f7cfbc 100%); color: #7a3e2c; }
+    .plead-pill.fade-out { animation: pillFadeOut 0.35s ease forwards !important; }
+
+    @keyframes pillPopIn {
+      0% { opacity: 0; transform: scale(0.4) translateY(12px) rotate(var(--rot, 0deg)); }
+      100% { opacity: 1; transform: scale(1) translateY(0) rotate(var(--rot, 0deg)); }
+    }
+
+    @keyframes pillFloat {
+      0% { transform: scale(1) translateY(0) rotate(var(--rot, 0deg)); }
+      100% { transform: scale(1) translateY(-6px) rotate(calc(var(--rot, 0deg) + 2deg)); }
+    }
+
+    @keyframes pillFadeOut {
+      to { opacity: 0; transform: scale(0.6) translateY(-10px) rotate(var(--rot, 0deg)); }
+    }
+
+    .stage {
+      position: relative;
+      z-index: 15;
+      width: 100%;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border-radius: 30px;
+      padding: 26px 26px 30px;
+      box-shadow:
+        0 24px 60px rgba(155, 95, 70, 0.13),
+        0 4px 16px rgba(155, 95, 70, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      text-align: center;
+    }
+
+    .mission-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--pill-warm);
+      color: #9e4b3c;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 205px;
+      height: 205px;
+      margin: 0 auto 20px;
+      border-radius: 26px;
+      background: radial-gradient(circle at 50% 40%, #fffbf4 0%, #fceee0 100%);
+      border: 5px solid #ffffff;
+      box-shadow: 0 14px 32px rgba(145, 85, 60, 0.13), inset 0 0 0 1px rgba(225, 185, 160, 0.25);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 8px;
+      display: block;
+      animation: gentleBob 3s ease-in-out infinite;
+    }
+
+    .avatar-wrap.celebrate img {
+      animation: happyBounce 1s ease-in-out infinite;
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-4px) scale(1.02); }
+    }
+
+    @keyframes happyBounce {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      40% { transform: translateY(-7px) scale(1.04); }
+      70% { transform: translateY(0px) scale(0.98); }
+    }
+
+    .avatar-sparkle {
+      position: absolute;
+      font-size: 1rem;
+      pointer-events: none;
+      animation: twinkle 2.4s ease-in-out infinite;
+    }
+    .avatar-sparkle.s1 { top: 10px; left: 12px; animation-delay: 0s; }
+    .avatar-sparkle.s2 { top: 12px; right: 12px; animation-delay: 0.8s; }
+    .avatar-sparkle.s3 { bottom: 10px; right: 14px; animation-delay: 1.5s; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.4; transform: scale(0.88); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    h1.title {
+      font-family: 'Mitr', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 500;
+      color: var(--text-main);
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 0.92rem;
+      color: var(--text-sub);
+      line-height: 1.65;
+      margin-bottom: 10px;
+    }
+
+    .tease-line {
+      min-height: 28px;
+      font-family: 'Mitr', sans-serif;
+      font-size: 0.94rem;
+      color: #bf4c42;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tease-line.pop { animation: teasePop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes teasePop {
+      0% { transform: scale(0.78); opacity: 0.3; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .btn-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 60px;
+    }
+
+    .btn {
+      font-family: 'Mitr', sans-serif;
+      font-size: 0.94rem;
+      font-weight: 500;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+
+    .btn-yes {
+      background: linear-gradient(180deg, #eb7168 0%, var(--coral-main) 100%);
+      color: #fff;
+      box-shadow: 0 5px 0 var(--coral-dark), 0 10px 22px rgba(224, 99, 90, 0.28);
+      z-index: 2;
+    }
+
+    .btn-yes:hover {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 var(--coral-dark), 0 14px 26px rgba(224, 99, 90, 0.34);
+    }
+
+    .btn-yes:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--coral-dark), 0 4px 10px rgba(224, 99, 90, 0.24);
+    }
+
+    .btn-no {
+      background: linear-gradient(180deg, #f5e796 0%, var(--yellow-main) 100%);
+      color: #544618;
+      box-shadow: 0 5px 0 var(--yellow-dark), 0 8px 18px rgba(180, 155, 60, 0.2);
+      position: relative;
+      z-index: 20;
+      transition:
+        transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+        left 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+        top 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .btn-no.floating { position: fixed; z-index: 35; }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: screenIn 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .love-box {
+      background: var(--box-warm);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #5e4138;
+      border: 1px solid rgba(225, 175, 155, 0.25);
+    }
+
+    .sugar-status {
+      min-height: 24px;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      margin: 12px 0 14px;
+      font-weight: 500;
+    }
+
+    .btn-hearts {
+      width: 100%;
+      background: linear-gradient(180deg, #59a27e 0%, var(--sage-main) 100%);
+      color: #fff;
+      padding: 14px 20px;
+      font-size: 1rem;
+      border-radius: 16px;
+      box-shadow: 0 5px 0 var(--sage-dark), 0 10px 22px rgba(74, 143, 109, 0.28);
+    }
+
+    .btn-hearts:hover {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 var(--sage-dark), 0 14px 26px rgba(74, 143, 109, 0.34);
+    }
+
+    .btn-hearts:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--sage-dark), 0 4px 10px rgba(74, 143, 109, 0.24);
+    }
+
+    .replay-btn {
+      margin-top: 16px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(190, 140, 120, 0.24);
+      color: #8c6455;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.8rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, background 0.2s ease;
+    }
+
+    .replay-btn.visible { opacity: 1; pointer-events: auto; }
+    .replay-btn:hover { background: rgba(255, 255, 255, 0.96); }
+
+    @media (max-width: 440px) {
+      .card { padding: 22px 18px 24px; border-radius: 26px; }
+      .avatar-wrap { width: 176px; height: 176px; }
+      h1.title { font-size: 1.38rem; }
+      .btn { font-size: 0.86rem; padding: 12px 13px; }
+      .plead-pill { font-size: 0.86rem; padding: 8px 15px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+  <div id="plead-layer" aria-hidden="true"></div>
+
+  <main class="stage">
+    <section class="card" id="main-card">
+      <div class="mission-badge">🥭 MAMUANG CARE KIT : FOR เจเจ</div>
+
+      <div class="screen active" id="screen-question">
+        <div class="avatar-wrap">
+          <span class="avatar-sparkle s1">☁️</span>
+          <span class="avatar-sparkle s2">✨</span>
+          <span class="avatar-sparkle s3">💛</span>
+          <img
+            id="img-question"
+            src="https://media.giphy.com/media/SXod21UA4jndE6GzDX/giphy.gif"
+            alt="น้องมะม่วง"
+          />
+        </div>
+
+        <h1 class="title">เจเจ วันนี้เหนื่อยมากเลยใช่ไหม?</h1>
+        <p class="subtitle">
+          วางเรื่องงานกับเรื่องปวดหัวไว้ตรงนี้ก่อนนะ...<br />
+          พักหายใจลึกๆ แล้วมาเติมพลังกับน้องมะม่วงกัน 🥭💛
+        </p>
+
+        <div class="tease-line" id="tease-line"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-yes" id="btn-yes" type="button">🍬 พักก่อน เติมน้ำตาลหน่อย</button>
+          <button class="btn btn-no" id="btn-no" type="button">ยังเครียดเรื่องงานอยู่</button>
+        </div>
+      </div>
+
+      <div class="screen" id="screen-success">
+        <div class="avatar-wrap celebrate">
+          <span class="avatar-sparkle s1">💛</span>
+          <span class="avatar-sparkle s2">🍬</span>
+          <span class="avatar-sparkle s3">✨</span>
+          <img
+            id="img-success"
+            src="https://media.giphy.com/media/jzSrAtumwh2R2wBxlE/giphy.gif"
+            alt="น้องมะม่วงให้กำลังใจ"
+          />
+        </div>
+
+        <h1 class="title">เก่งมากเลยเจเจ! พักใจได้แล้วนะ 💛</h1>
+
+        <div class="love-box">
+          วันนี้เจเจรับมือกับเรื่องยากๆ มาเยอะแล้ว<br />
+          ต้องคอยตามงาน คอยดุคนอื่นมันดูดพลังมาก ไม่แปลกเลยที่จะเหนื่อยนะ
+        </div>
+
+        <div class="love-box">
+          ไม่ว่าวันนี้งานจะวุ่นวายแค่ไหน...<br />
+          จำไว้ว่ามีคนอยู่ข้างเจเจเสมอ เติมน้ำตาลแล้วพักเยอะๆ นะ รัก พุดจิ้ง 🍬🤍
+        </div>
+
+        <p class="sugar-status" id="sugar-status">กดปุ่มข้างล่างเพื่อรับกอดกับน้ำตาลเพิ่มได้ไม่อั้นเลย 👇</p>
+
+        <button class="btn btn-hearts" id="btn-hearts" type="button">รับกอด + เติมน้ำตาลให้เจเจ! 🍬❤️</button>
+      </div>
+    </section>
+
+    <button class="replay-btn" id="btn-replay" type="button">↺ ย้อนกลับไปดูใหม่</button>
+  </main>
+
+  <script>
+    const MAMUANG_FALLBACK_Q = `data:image/svg+xml;utf8,${encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+        <rect width="220" height="220" fill="#fffaf2"/>
+        <text x="24" y="44" font-size="22">☁️</text>
+        <text x="168" y="48" font-size="22">💛</text>
+        <g transform="translate(110,126)">
+          <path d="M-56,-12 C-62,-56 -22,-84 10,-80 C44,-76 64,-44 58,-4 C54,28 38,44 0,46 C-38,44 -52,22 -56,-12 Z" fill="#2b211c"/>
+          <path d="M38,-56 C56,-68 68,-48 56,-28" fill="#2b211c"/>
+          <ellipse cx="0" cy="4" rx="40" ry="35" fill="#ffe7cf"/>
+          <path d="M-40,-10 C-30,-30 28,-32 40,-10 C22,-20 -18,-20 -40,-10 Z" fill="#2b211c"/>
+          <circle cx="-14" cy="4" r="4" fill="#2b211c"/>
+          <circle cx="14" cy="4" r="4" fill="#2b211c"/>
+          <ellipse cx="-24" cy="12" rx="7" ry="4" fill="#ff9ea8" opacity="0.75"/>
+          <ellipse cx="24" cy="12" rx="7" ry="4" fill="#ff9ea8" opacity="0.75"/>
+          <path d="M-6,15 Q0,22 6,15" stroke="#2b211c" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+          <rect x="-26" y="34" width="52" height="26" rx="12" fill="#f2b880"/>
+        </g>
+      </svg>
+    `)}`;
+
+    const MAMUANG_FALLBACK_S = `data:image/svg+xml;utf8,${encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+        <rect width="220" height="220" fill="#fff7f2"/>
+        <text x="24" y="42" font-size="24">🍬</text>
+        <text x="168" y="46" font-size="22">💛</text>
+        <text x="166" y="190" font-size="20">✨</text>
+        <g transform="translate(110,126)">
+          <path d="M-56,-12 C-62,-56 -22,-84 10,-80 C44,-76 64,-44 58,-4 C54,28 38,44 0,46 C-38,44 -52,22 -56,-12 Z" fill="#2b211c"/>
+          <ellipse cx="0" cy="4" rx="40" ry="35" fill="#ffe7cf"/>
+          <path d="M-40,-10 C-30,-30 28,-32 40,-10 C22,-20 -18,-20 -40,-10 Z" fill="#2b211c"/>
+          <path d="M-20,5 Q-14,-2 -8,5" stroke="#2b211c" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M8,5 Q14,-2 20,5" stroke="#2b211c" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <ellipse cx="-24" cy="13" rx="8" ry="4.5" fill="#ff8f9c" opacity="0.85"/>
+          <ellipse cx="24" cy="13" rx="8" ry="4.5" fill="#ff8f9c" opacity="0.85"/>
+          <path d="M-9,15 Q0,27 9,15" stroke="#2b211c" stroke-width="3" fill="#ff8f9c" stroke-linecap="round"/>
+          <rect x="-26" y="34" width="52" height="26" rx="12" fill="#eb7168"/>
+        </g>
+      </svg>
+    `)}`;
+
+    const imgQ = document.getElementById('img-question');
+    const imgS = document.getElementById('img-success');
+    imgQ.addEventListener('error', () => {
+      if (!imgQ.dataset.triedAlt) {
+        imgQ.dataset.triedAlt = '1';
+        imgQ.src = 'https://media.giphy.com/media/Z7qnsWAFpINjFqkxoT/giphy.gif';
+      } else {
+        imgQ.src = MAMUANG_FALLBACK_Q;
+      }
+    });
+    imgS.addEventListener('error', () => { imgS.src = MAMUANG_FALLBACK_S; });
+
+    const btnNo = document.getElementById('btn-no');
+    const btnYes = document.getElementById('btn-yes');
+    const btnHearts = document.getElementById('btn-hearts');
+    const btnReplay = document.getElementById('btn-replay');
+    const teaseLine = document.getElementById('tease-line');
+    const sugarStatus = document.getElementById('sugar-status');
+    const pleadLayer = document.getElementById('plead-layer');
+    const mainCard = document.getElementById('main-card');
+    const screenQuestion = document.getElementById('screen-question');
+    const screenSuccess = document.getElementById('screen-success');
+
+    const teaseMessages = [
+      'ห้ามเครียดต่อแล้วนะเจเจ 😤💛',
+      'ปุ่มนี้หนีความเครียดให้แล้วนะ 🙈',
+      'ดุงานมาเหนื่อยแล้ว พักก่อนเถอะน้า 🫶',
+      'กดปุ่มซ้ายเติมน้ำตาลก่อนเร็ว 🍬',
+      'ปล่อยเรื่องงานไว้ก่อน พรุ่งนี้ค่อยว่ากัน 🌙',
+      'น้องมะม่วงส่งกอดอยู่นะ 🥭🤍',
+      'ไม่ให้กดเครียดหรอก ไปพักกัน! ✨'
+    ];
+
+    const comfortPills = [
+      { text: 'พักก่อนนะเจเจ 🫶', color: 'coral' },
+      { text: 'หายใจลึกๆ น้า 🌿', color: 'sage' },
+      { text: 'เจเจเก่งที่สุดแล้ว ✨', color: 'yellow' },
+      { text: 'วางงานลงก่อนน้า 🤍', color: 'mint' },
+      { text: 'เดี๋ยวเติมน้ำตาลให้ 🍬', color: 'peach' },
+      { text: 'เราเข้าข้างเจเจเสมอนะ 💛', color: 'coral' },
+      { text: 'กอดๆ นะ 🥭', color: 'yellow' },
+      { text: 'ไม่ต้องแบกไว้คนเดียวนะ 🌷', color: 'mint' },
+      { text: 'พักสายตาหน่อยน้า ☁️', color: 'peach' },
+      { text: 'ยิ้มหน่อยนะคนเก่ง 😊', color: 'sage' },
+      { text: 'เหนื่อยก็พักได้นะ 💛', color: 'coral' },
+      { text: 'รัก พุดจิ้ง 🤍', color: 'peach' }
+    ];
+
+    const boostMessages = [
+      'เติมน้ำตาลให้เจเจแล้ว +1 🍬 หายเครียดนิดนึงยังน้า',
+      'ส่งกอดจากน้องมะม่วง +2 🥭🫶',
+      'พลังใจเต็มหลอดแล้วนะคนเก่ง ✨💛',
+      'ไม่ว่าจะเรื่องอะไร เราอยู่ข้างเจเจเสมอนะ 🤍',
+      'รับความหวานไปแบบจุกๆ เลย 🍬❤️'
+    ];
+
+    let dodgeCount = 0;
+    let boostCount = 0;
+    let lastDodgeTime = 0;
+    const spawnedPills = [];
+
+    function spawnComfortPill() {
+      if (spawnedPills.length >= 16) return;
+      const item = comfortPills[spawnedPills.length % comfortPills.length];
+      const pill = document.createElement('div');
+      pill.className = `plead-pill ${item.color}`;
+      pill.textContent = item.text;
+      pill.style.setProperty('--rot', `${(Math.random() * 12 - 6).toFixed(1)}deg`);
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const cardRect = mainCard.getBoundingClientRect();
+      const zones = ['left', 'right', 'top', 'bottom'];
+      const zone = zones[spawnedPills.length % zones.length];
+
+      let x = 20, y = 20;
+      if (zone === 'left') {
+        x = Math.max(10, Math.random() * Math.max(16, cardRect.left - 30));
+        y = Math.max(30, Math.min(vh - 80, cardRect.top + Math.random() * cardRect.height));
+      } else if (zone === 'right') {
+        const minRight = Math.min(vw - 160, cardRect.right - 30);
+        x = Math.max(10, minRight + Math.random() * Math.max(20, vw - minRight - 150));
+        y = Math.max(30, Math.min(vh - 80, cardRect.top + Math.random() * cardRect.height));
+      } else if (zone === 'top') {
+        x = Math.max(16, Math.min(vw - 180, cardRect.left - 40 + Math.random() * (cardRect.width + 60)));
+        y = Math.max(16, Math.min(Math.max(24, cardRect.top - 10), cardRect.top - 40 + Math.random() * 50));
+      } else {
+        x = Math.max(16, Math.min(vw - 180, cardRect.left - 40 + Math.random() * (cardRect.width + 60)));
+        y = Math.min(vh - 64, Math.max(cardRect.bottom - 18, cardRect.bottom + Math.random() * 40));
+      }
+
+      pill.style.left = `${x}px`;
+      pill.style.top = `${y}px`;
+      pleadLayer.appendChild(pill);
+      spawnedPills.push(pill);
+    }
+
+    function dodgeNoButton(e) {
+      const now = Date.now();
+      if (now - lastDodgeTime < 140) return;
+      lastDodgeTime = now;
+      if (e) e.preventDefault();
+
+      if (!btnNo.classList.contains('floating')) {
+        const rect = btnNo.getBoundingClientRect();
+        btnNo.style.left = `${rect.left}px`;
+        btnNo.style.top = `${rect.top}px`;
+        btnNo.classList.add('floating');
+      }
+
+      const cardRect = mainCard.getBoundingClientRect();
+      const btnRect = btnNo.getBoundingClientRect();
+      const minX = Math.max(14, cardRect.left - 24);
+      const maxX = Math.min(window.innerWidth - btnRect.width - 14, cardRect.right - btnRect.width + 24);
+      const minY = Math.max(14, cardRect.top + cardRect.height * 0.56);
+      const maxY = Math.min(window.innerHeight - btnRect.height - 18, cardRect.bottom + 20);
+
+      let nextX, nextY, tries = 0;
+      const curX = parseFloat(btnNo.style.left) || btnRect.left;
+      const curY = parseFloat(btnNo.style.top) || btnRect.top;
+
+      do {
+        nextX = minX + Math.random() * Math.max(20, maxX - minX);
+        nextY = minY + Math.random() * Math.max(20, maxY - minY);
+        tries++;
+      } while (Math.hypot(nextX - curX, nextY - curY) < 75 && tries < 10);
+
+      btnNo.style.left = `${nextX}px`;
+      btnNo.style.top = `${nextY}px`;
+
+      teaseLine.textContent = teaseMessages[dodgeCount % teaseMessages.length];
+      teaseLine.classList.remove('pop');
+      void teaseLine.offsetWidth;
+      teaseLine.classList.add('pop');
+
+      spawnComfortPill();
+      if (dodgeCount % 2 === 1) setTimeout(spawnComfortPill, 120);
+      dodgeCount++;
+    }
+
+    btnNo.addEventListener('mouseenter', dodgeNoButton);
+    btnNo.addEventListener('pointerdown', dodgeNoButton);
+    btnNo.addEventListener('click', dodgeNoButton);
+
+    function clearPills() {
+      spawnedPills.forEach((pill) => {
+        pill.classList.add('fade-out');
+        setTimeout(() => pill.remove(), 360);
+      });
+      spawnedPills.length = 0;
+    }
+
+    btnYes.addEventListener('click', () => {
+      clearPills();
+      btnNo.classList.remove('floating');
+      btnNo.style.left = '';
+      btnNo.style.top = '';
+      screenQuestion.classList.remove('active');
+      screenSuccess.classList.add('active');
+      btnReplay.classList.add('visible');
+      const rect = mainCard.getBoundingClientRect();
+      burstHearts(rect.left + rect.width / 2, rect.top + rect.height * 0.45, 42);
+    });
+
+    btnHearts.addEventListener('click', () => {
+      boostCount++;
+      const rect = btnHearts.getBoundingClientRect();
+      burstHearts(rect.left + rect.width / 2, rect.top + 8, 36);
+      const msg = boostMessages[(boostCount - 1) % boostMessages.length];
+      sugarStatus.textContent = `${msg} (เติมแล้ว ${boostCount} ครั้ง)`;
+    });
+
+    btnReplay.addEventListener('click', () => {
+      dodgeCount = 0;
+      boostCount = 0;
+      teaseLine.textContent = '';
+      sugarStatus.textContent = 'กดปุ่มข้างล่างเพื่อรับกอดกับน้ำตาลเพิ่มได้ไม่อั้นเลย 👇';
+      clearPills();
+      btnNo.classList.remove('floating');
+      btnNo.style.left = '';
+      btnNo.style.top = '';
+      screenSuccess.classList.remove('active');
+      screenQuestion.classList.add('active');
+      btnReplay.classList.remove('visible');
+    });
+
+    const canvas = document.getElementById('fx-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const floaters = Array.from({ length: 28 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 2.8 + 1.5,
+      vy: Math.random() * 0.45 + 0.2,
+      vx: Math.random() * 0.35 - 0.175,
+      alpha: Math.random() * 0.45 + 0.25
+    }));
+
+    const hearts = [];
+    const heartColors = ['#eb7168', '#ff9eb5', '#ffd166', '#59a27e', '#f4a261', '#ff7b89'];
+
+    function burstHearts(originX, originY, count = 34) {
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+        const speed = Math.random() * 7 + 4.2;
+        hearts.push({
+          x: originX + (Math.random() - 0.5) * 60,
+          y: originY + (Math.random() - 0.5) * 12,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - Math.random() * 2.5,
+          gravity: 0.13 + Math.random() * 0.06,
+          size: Math.random() * 10 + 9,
+          color: heartColors[Math.floor(Math.random() * heartColors.length)],
+          rot: (Math.random() - 0.5) * 0.8,
+          vrot: (Math.random() - 0.5) * 0.08,
+          life: 1,
+          decay: 0.008 + Math.random() * 0.007
+        });
+      }
+    }
+
+    function drawHeart(x, y, size, color, rot, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const s = size * 0.55;
+      ctx.moveTo(0, s * 0.35);
+      ctx.bezierCurveTo(-s, -s * 0.4, -s * 1.15, s * 0.75, 0, s * 1.35);
+      ctx.bezierCurveTo(s * 1.15, s * 0.75, s, -s * 0.4, 0, s * 0.35);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      for (const s of floaters) {
+        s.y += s.vy;
+        s.x += s.vx + Math.sin(s.y * 0.015) * 0.2;
+        if (s.y > window.innerHeight + 6) {
+          s.y = -6;
+          s.x = Math.random() * window.innerWidth;
+        }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 240, 210, ${s.alpha})`;
+        ctx.fill();
+      }
+
+      for (let i = hearts.length - 1; i >= 0; i--) {
+        const h = hearts[i];
+        h.x += h.vx;
+        h.y += h.vy;
+        h.vy += h.gravity;
+        h.vx *= 0.992;
+        h.rot += h.vrot;
+        h.life -= h.decay;
+        if (h.life <= 0) { hearts.splice(i, 1); continue; }
+        drawHeart(h.x, h.y, h.size, h.color, h.rot, h.life);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
