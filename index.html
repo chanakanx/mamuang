@@ -32,16 +32,25 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    body {
       width: 100%;
       min-height: 100dvh;
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
       font-family: 'Prompt', sans-serif;
       background: linear-gradient(155deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+      background-attachment: fixed;
       color: var(--text-main);
       display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-direction: column;
       position: relative;
       user-select: none;
     }
@@ -68,7 +77,7 @@
       padding: 10px 20px;
       border-radius: 999px;
       font-family: 'Mitr', sans-serif;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 500;
       white-space: nowrap;
       box-shadow: 0 10px 24px rgba(100, 65, 45, 0.14);
@@ -104,7 +113,8 @@
       position: relative;
       z-index: 15;
       width: 100%;
-      padding: 20px 16px;
+      margin: auto;
+      padding: 28px 16px 40px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -118,7 +128,7 @@
       background: var(--card-bg);
       backdrop-filter: blur(12px);
       border-radius: 30px;
-      padding: 26px 26px 30px;
+      padding: 26px 24px 30px;
       box-shadow:
         0 24px 60px rgba(155, 95, 70, 0.13),
         0 4px 16px rgba(155, 95, 70, 0.06),
@@ -144,8 +154,8 @@
 
     .avatar-wrap {
       position: relative;
-      width: 205px;
-      height: 205px;
+      width: 200px;
+      height: 200px;
       margin: 0 auto 20px;
       border-radius: 26px;
       background: radial-gradient(circle at 50% 40%, #fffbf4 0%, #fceee0 100%);
@@ -198,7 +208,7 @@
 
     h1.title {
       font-family: 'Mitr', sans-serif;
-      font-size: 1.55rem;
+      font-size: 1.52rem;
       font-weight: 500;
       color: var(--text-main);
       line-height: 1.35;
@@ -217,7 +227,7 @@
       font-family: 'Mitr', sans-serif;
       font-size: 0.94rem;
       color: #bf4c42;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -279,13 +289,19 @@
       box-shadow: 0 5px 0 var(--yellow-dark), 0 8px 18px rgba(180, 155, 60, 0.2);
       position: relative;
       z-index: 20;
+      touch-action: manipulation;
       transition:
         transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
         left 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
         top 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .btn-no.floating { position: fixed; z-index: 35; }
+    .btn-no.floating {
+      position: fixed;
+      z-index: 35;
+      width: auto !important;
+      max-width: calc(100vw - 28px);
+    }
 
     .screen { display: none; }
     .screen.active { display: block; animation: screenIn 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -337,12 +353,12 @@
 
     .replay-btn {
       margin-top: 16px;
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.78);
       border: 1px solid rgba(190, 140, 120, 0.24);
       color: #8c6455;
       font-family: 'Prompt', sans-serif;
-      font-size: 0.8rem;
-      padding: 6px 14px;
+      font-size: 0.82rem;
+      padding: 7px 16px;
       border-radius: 999px;
       cursor: pointer;
       opacity: 0;
@@ -353,12 +369,60 @@
     .replay-btn.visible { opacity: 1; pointer-events: auto; }
     .replay-btn:hover { background: rgba(255, 255, 255, 0.96); }
 
-    @media (max-width: 440px) {
-      .card { padding: 22px 18px 24px; border-radius: 26px; }
-      .avatar-wrap { width: 176px; height: 176px; }
-      h1.title { font-size: 1.38rem; }
-      .btn { font-size: 0.86rem; padding: 12px 13px; }
-      .plead-pill { font-size: 0.86rem; padding: 8px 15px; }
+    /* Mobile Responsive */
+    @media (max-width: 480px) {
+      .stage {
+        padding: 20px 14px 36px;
+      }
+      .card {
+        padding: 22px 18px 24px;
+        border-radius: 26px;
+      }
+      .mission-badge {
+        font-size: 0.68rem;
+        padding: 5px 13px;
+        margin-bottom: 14px;
+      }
+      .avatar-wrap {
+        width: 168px;
+        height: 168px;
+        margin-bottom: 16px;
+      }
+      h1.title {
+        font-size: 1.32rem;
+      }
+      .subtitle {
+        font-size: 0.88rem;
+      }
+      .tease-line {
+        font-size: 0.88rem;
+        margin-bottom: 14px;
+      }
+      .btn-row {
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+        min-height: 112px;
+      }
+      .btn-yes,
+      .btn-no:not(.floating) {
+        width: 100%;
+        max-width: 280px;
+        font-size: 0.94rem;
+        padding: 13px 16px;
+      }
+      .btn-no.floating {
+        font-size: 0.86rem;
+        padding: 10px 15px;
+      }
+      .love-box {
+        font-size: 0.86rem;
+        padding: 12px 14px;
+      }
+      .plead-pill {
+        font-size: 0.8rem;
+        padding: 7px 13px;
+      }
     }
   </style>
 </head>
@@ -497,7 +561,7 @@
       'ห้ามเครียดต่อแล้วนะเจเจ 😤💛',
       'ปุ่มนี้หนีความเครียดให้แล้วนะ 🙈',
       'ดุงานมาเหนื่อยแล้ว พักก่อนเถอะน้า 🫶',
-      'กดปุ่มซ้ายเติมน้ำตาลก่อนเร็ว 🍬',
+      'กดปุ่มพักก่อน เติมน้ำตาลเร็ว 🍬',
       'ปล่อยเรื่องงานไว้ก่อน พรุ่งนี้ค่อยว่ากัน 🌙',
       'น้องมะม่วงส่งกอดอยู่นะ 🥭🤍',
       'ไม่ให้กดเครียดหรอก ไปพักกัน! ✨'
@@ -531,8 +595,19 @@
     let lastDodgeTime = 0;
     const spawnedPills = [];
 
+    function rectsOverlap(a, b, pad = 22) {
+      return !(
+        a.right + pad < b.left ||
+        a.left - pad > b.right ||
+        a.bottom + pad < b.top ||
+        a.top - pad > b.bottom
+      );
+    }
+
     function spawnComfortPill() {
-      if (spawnedPills.length >= 16) return;
+      const maxPills = window.innerWidth <= 480 ? 10 : 16;
+      if (spawnedPills.length >= maxPills) return;
+
       const item = comfortPills[spawnedPills.length % comfortPills.length];
       const pill = document.createElement('div');
       pill.className = `plead-pill ${item.color}`;
@@ -542,23 +617,33 @@
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const cardRect = mainCard.getBoundingClientRect();
-      const zones = ['left', 'right', 'top', 'bottom'];
-      const zone = zones[spawnedPills.length % zones.length];
+      const isMobile = vw <= 480;
 
-      let x = 20, y = 20;
-      if (zone === 'left') {
-        x = Math.max(10, Math.random() * Math.max(16, cardRect.left - 30));
-        y = Math.max(30, Math.min(vh - 80, cardRect.top + Math.random() * cardRect.height));
-      } else if (zone === 'right') {
-        const minRight = Math.min(vw - 160, cardRect.right - 30);
-        x = Math.max(10, minRight + Math.random() * Math.max(20, vw - minRight - 150));
-        y = Math.max(30, Math.min(vh - 80, cardRect.top + Math.random() * cardRect.height));
-      } else if (zone === 'top') {
-        x = Math.max(16, Math.min(vw - 180, cardRect.left - 40 + Math.random() * (cardRect.width + 60)));
-        y = Math.max(16, Math.min(Math.max(24, cardRect.top - 10), cardRect.top - 40 + Math.random() * 50));
+      let x = 14, y = 14;
+      if (isMobile) {
+        // Place pills neatly near top & bottom edges on mobile so card stays readable
+        const isTop = spawnedPills.length % 2 === 0;
+        x = Math.max(10, Math.min(vw - 165, 10 + Math.random() * Math.max(20, vw - 175)));
+        y = isTop
+          ? Math.max(10, 10 + Math.random() * 48)
+          : Math.min(vh - 54, vh - 86 + Math.random() * 34);
       } else {
-        x = Math.max(16, Math.min(vw - 180, cardRect.left - 40 + Math.random() * (cardRect.width + 60)));
-        y = Math.min(vh - 64, Math.max(cardRect.bottom - 18, cardRect.bottom + Math.random() * 40));
+        const zones = ['left', 'right', 'top', 'bottom'];
+        const zone = zones[spawnedPills.length % zones.length];
+        if (zone === 'left') {
+          x = Math.max(10, Math.random() * Math.max(16, cardRect.left - 30));
+          y = Math.max(30, Math.min(vh - 80, cardRect.top + Math.random() * cardRect.height));
+        } else if (zone === 'right') {
+          const minRight = Math.min(vw - 160, cardRect.right - 30);
+          x = Math.max(10, minRight + Math.random() * Math.max(20, vw - minRight - 150));
+          y = Math.max(30, Math.min(vh - 80, cardRect.top + Math.random() * cardRect.height));
+        } else if (zone === 'top') {
+          x = Math.max(16, Math.min(vw - 180, cardRect.left - 40 + Math.random() * (cardRect.width + 60)));
+          y = Math.max(16, Math.min(Math.max(24, cardRect.top - 10), cardRect.top - 40 + Math.random() * 50));
+        } else {
+          x = Math.max(16, Math.min(vw - 180, cardRect.left - 40 + Math.random() * (cardRect.width + 60)));
+          y = Math.min(vh - 64, Math.max(cardRect.bottom - 18, cardRect.bottom + Math.random() * 40));
+        }
       }
 
       pill.style.left = `${x}px`;
@@ -569,7 +654,7 @@
 
     function dodgeNoButton(e) {
       const now = Date.now();
-      if (now - lastDodgeTime < 140) return;
+      if (now - lastDodgeTime < 160) return;
       lastDodgeTime = now;
       if (e) e.preventDefault();
 
@@ -580,25 +665,64 @@
         btnNo.classList.add('floating');
       }
 
-      const cardRect = mainCard.getBoundingClientRect();
       const btnRect = btnNo.getBoundingClientRect();
-      const minX = Math.max(14, cardRect.left - 24);
-      const maxX = Math.min(window.innerWidth - btnRect.width - 14, cardRect.right - btnRect.width + 24);
-      const minY = Math.max(14, cardRect.top + cardRect.height * 0.56);
-      const maxY = Math.min(window.innerHeight - btnRect.height - 18, cardRect.bottom + 20);
+      const yesRect = btnYes.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const padEdge = 16;
 
-      let nextX, nextY, tries = 0;
+      const btnW = btnRect.width;
+      const btnH = btnRect.height;
+      const minX = padEdge;
+      const maxX = Math.max(padEdge, vw - btnW - padEdge);
+      const minY = padEdge;
+      const maxY = Math.max(padEdge, vh - btnH - padEdge);
+
       const curX = parseFloat(btnNo.style.left) || btnRect.left;
       const curY = parseFloat(btnNo.style.top) || btnRect.top;
 
-      do {
-        nextX = minX + Math.random() * Math.max(20, maxX - minX);
-        nextY = minY + Math.random() * Math.max(20, maxY - minY);
-        tries++;
-      } while (Math.hypot(nextX - curX, nextY - curY) < 75 && tries < 10);
+      let chosenX = null;
+      let chosenY = null;
 
-      btnNo.style.left = `${nextX}px`;
-      btnNo.style.top = `${nextY}px`;
+      // Try up to 40 random positions inside the viewport that NEVER overlap btnYes
+      for (let i = 0; i < 40; i++) {
+        const candX = minX + Math.random() * Math.max(1, maxX - minX);
+        const candY = minY + Math.random() * Math.max(1, maxY - minY);
+        const candRect = { left: candX, top: candY, right: candX + btnW, bottom: candY + btnH };
+
+        const farEnough = Math.hypot(candX - curX, candY - curY) >= 85;
+        const hitsYes = rectsOverlap(candRect, yesRect, 22);
+
+        if (farEnough && !hitsYes) {
+          chosenX = candX;
+          chosenY = candY;
+          break;
+        }
+      }
+
+      // Guaranteed fallback spots (4 corners) that do not collide with btnYes
+      if (chosenX === null) {
+        const corners = [
+          { x: minX, y: minY },
+          { x: maxX, y: minY },
+          { x: minX, y: maxY },
+          { x: maxX, y: maxY }
+        ].filter((pt) => !rectsOverlap(
+          { left: pt.x, top: pt.y, right: pt.x + btnW, bottom: pt.y + btnH },
+          yesRect,
+          16
+        ));
+
+        const pick = corners.length
+          ? corners.sort((a, b) => Math.hypot(b.x - curX, b.y - curY) - Math.hypot(a.x - curX, a.y - curY))[0]
+          : { x: minX, y: minY };
+
+        chosenX = pick.x;
+        chosenY = pick.y;
+      }
+
+      btnNo.style.left = `${chosenX}px`;
+      btnNo.style.top = `${chosenY}px`;
 
       teaseLine.textContent = teaseMessages[dodgeCount % teaseMessages.length];
       teaseLine.classList.remove('pop');
@@ -606,11 +730,14 @@
       teaseLine.classList.add('pop');
 
       spawnComfortPill();
-      if (dodgeCount % 2 === 1) setTimeout(spawnComfortPill, 120);
+      if (dodgeCount % 2 === 1 && vw > 480) setTimeout(spawnComfortPill, 120);
       dodgeCount++;
     }
 
-    btnNo.addEventListener('mouseenter', dodgeNoButton);
+    // Use mouseenter only on desktop hover devices; tap/pointerdown handles mobile cleanly
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      btnNo.addEventListener('mouseenter', dodgeNoButton);
+    }
     btnNo.addEventListener('pointerdown', dodgeNoButton);
     btnNo.addEventListener('click', dodgeNoButton);
 
@@ -668,10 +795,10 @@
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    const floaters = Array.from({ length: 28 }, () => ({
+    const floaters = Array.from({ length: 24 }, () => ({
       x: Math.random() * window.innerWidth,
       y: Math.random() * window.innerHeight,
-      r: Math.random() * 2.8 + 1.5,
+      r: Math.random() * 2.6 + 1.4,
       vy: Math.random() * 0.45 + 0.2,
       vx: Math.random() * 0.35 - 0.175,
       alpha: Math.random() * 0.45 + 0.25
